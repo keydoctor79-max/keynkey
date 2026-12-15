@@ -4143,88 +4143,31 @@ function initCaseTicker() {
         var detailsLi = item.details.map(function(d) {
             return "<li>" + d + "</li>";
         }).join('');
-        return `
-            <article class="casePhotoCard">
-                <div class="cardImgBox">
-                    <div class="badgeFloatingRow">
-                        <span class="tagCarModel">${item.model}</span>
-                        <span class="tagTimeFast">${item.badgeTime}</span>
-                    </div>
-                    <img src="${item.img}" alt="${item.model} 차키 제작 현장" loading="lazy">
-                </div>
-                <div class="cardBodyBox">
-                    <div class="cardLocationRow">
-                        <span>📍</span> <span>${item.loc}</span>
-                    </div>
-                    <h3 class="cardMainIssue">${item.issue}</h3>
-                    <ul class="cardDetailList">
-                        ${detailsLi}
-                    </ul>
-                    <a href="tel:16009712" class="cardActionBtn">📞 이 차종 당일 출동 문의</a>
-                </div>
-            </article>
-        `;
+        return '<article class="casePhotoCard">'
+            + '<div class="cardImgBox">'
+            + '<div class="badgeFloatingRow">'
+            + '<span class="tagCarModel">' + item.model + '</span>'
+            + '<span class="tagTimeFast">' + item.badgeTime + '</span>'
+            + '</div>'
+            + '<img src="' + item.img + '" alt="' + item.model + ' 차키 제작 현장" loading="lazy">'
+            + '</div>'
+            + '<div class="cardBodyBox">'
+            + '<div class="cardLocationRow"><span>📍</span> <span>' + item.loc + '</span></div>'
+            + '<h3 class="cardMainIssue">' + item.issue + '</h3>'
+            + '<ul class="cardDetailList">' + detailsLi + '</ul>'
+            + '<a href="tel:16009712" class="cardActionBtn">📞 이 차종 당일 출동 문의</a>'
+            + '</div>'
+            + '</article>';
     }
 
-    // 좌우 교차 슬라이딩 스타일 주입 (첫 줄 포함 전체 110초 속도 통일)
-    if (!document.getElementById('knkAlternateTickerStyle')) {
-        var styleEl = document.createElement('style');
-        styleEl.id = 'knkAlternateTickerStyle';
-        styleEl.textContent = `
-            #tickerFlexTrack {
-                display: flex !important;
-                flex-wrap: nowrap !important;
-                gap: 16px !important;
-                width: max-content !important;
-                will-change: transform !important;
-                animation: knkSlideLeft 110s linear infinite !important;
-            }
-            #tickerFlexTrack:hover {
-                animation-play-state: paused !important;
-            }
-            #caseMulti4RowsWrap {
-                display: flex;
-                flex-direction: column;
-                gap: 18px;
-                margin-top: 18px;
-                overflow: hidden;
-                width: 100%;
-            }
-            .knk-row-viewport {
-                overflow: hidden;
-                width: 100%;
-            }
-            .knk-row-track {
-                display: flex;
-                flex-wrap: nowrap;
-                gap: 16px;
-                width: max-content;
-                will-change: transform;
-            }
-            .knk-row-track:hover {
-                animation-play-state: paused;
-            }
-            @keyframes knkSlideLeft {
-                0% { transform: translate3d(0, 0, 0); }
-                100% { transform: translate3d(-50%, 0, 0); }
-            }
-            @keyframes knkSlideRight {
-                0% { transform: translate3d(-50%, 0, 0); }
-                100% { transform: translate3d(0, 0, 0); }
-            }
-            .knk-anim-left {
-                animation: knkSlideLeft 110s linear infinite;
-            }
-            .knk-anim-right {
-                animation: knkSlideRight 110s linear infinite;
-            }
-        `;
-        document.head.appendChild(styleEl);
-    }
-
-    // 첫 번째 줄(기존 트랙)도 동일한 110초 속도로 세팅
+    // 기존 1줄(첫 번째 줄) 트랙 세팅
     var doubledData = caseGalleryData.concat(caseGalleryData);
     track.innerHTML = doubledData.map(buildCardHtml).join('');
+    track.style.display = 'flex';
+    track.style.flexWrap = 'nowrap';
+    track.style.gap = '16px';
+    track.style.width = 'max-content';
+    track.style.animation = 'knkSlideLeft 110s linear infinite';
 
     // 48컷을 12개씩 4줄로 분리 배치
     var extraItems = caseGalleryData.slice(-48);
@@ -4233,23 +4176,43 @@ function initCaseTicker() {
     var parentContainer = track.parentElement;
     if (!parentContainer) return;
 
+    // 키프레임 애니메이션 1회 주입
+    if (!document.getElementById('knkKeyframesOnly')) {
+        var kfStyle = document.createElement('style');
+        kfStyle.id = 'knkKeyframesOnly';
+        kfStyle.textContent = '@keyframes knkSlideLeft { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } } @keyframes knkSlideRight { 0% { transform: translate3d(-50%,0,0); } 100% { transform: translate3d(0,0,0); } }';
+        document.head.appendChild(kfStyle);
+    }
+
     var existingMulti = document.getElementById('caseMulti4RowsWrap');
     if (existingMulti) existingMulti.remove();
 
     var multiWrap = document.createElement('div');
     multiWrap.id = 'caseMulti4RowsWrap';
+    multiWrap.style.display = 'flex';
+    multiWrap.style.flexDirection = 'column';
+    multiWrap.style.gap = '18px';
+    multiWrap.style.marginTop = '18px';
+    multiWrap.style.overflow = 'hidden';
+    multiWrap.style.width = '100%';
 
-    // 첫 줄이 왼쪽으로 흐르므로, 추가 1~4줄(rowIdx 0~3)은 오른쪽 · 왼쪽 · 오른쪽 · 왼쪽 순으로 교차
     for (var rowIdx = 0; rowIdx < 4; rowIdx++) {
         var rowChunk = extraItems.slice(rowIdx * 12, (rowIdx + 1) * 12);
         if (rowChunk.length === 0) continue;
 
         var viewport = document.createElement('div');
-        viewport.className = 'knk-row-viewport';
+        viewport.style.overflow = 'hidden';
+        viewport.style.width = '100%';
 
         var rowTrack = document.createElement('div');
-        var dirClass = (rowIdx % 2 === 0) ? 'knk-anim-right' : 'knk-anim-left';
-        rowTrack.className = 'knk-row-track ' + dirClass;
+        rowTrack.className = track.className;
+        rowTrack.style.display = 'flex';
+        rowTrack.style.flexWrap = 'nowrap';
+        rowTrack.style.gap = '16px';
+        rowTrack.style.width = 'max-content';
+
+        var dirName = (rowIdx % 2 === 0) ? 'knkSlideRight' : 'knkSlideLeft';
+        rowTrack.style.animation = dirName + ' 110s linear infinite';
 
         var rowDoubled = rowChunk.concat(rowChunk);
         rowTrack.innerHTML = rowDoubled.map(buildCardHtml).join('');
@@ -4259,6 +4222,7 @@ function initCaseTicker() {
     }
 
     parentContainer.appendChild(multiWrap);
+}
 }
 }
 
