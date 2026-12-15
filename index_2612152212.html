@@ -4135,7 +4135,7 @@ function toggleNetwork() {
         ]
     } 
 ];
- function initCaseTicker() {
+function initCaseTicker() {
     var track = document.getElementById('tickerFlexTrack');
     if (!track) return;
 
@@ -4177,31 +4177,74 @@ function toggleNetwork() {
     var parentContainer = track.parentElement;
     if (!parentContainer) return;
 
-    // 기존 추가 4줄이 있다면 중복 생성 방지
+    // 좌우 교차 슬라이딩 스타일 주입 (65초 속도)
+    if (!document.getElementById('knkAlternateTickerStyle')) {
+        var styleEl = document.createElement('style');
+        styleEl.id = 'knkAlternateTickerStyle';
+        styleEl.textContent = `
+            #caseMulti4RowsWrap {
+                display: flex;
+                flex-direction: column;
+                gap: 18px;
+                margin-top: 18px;
+                overflow: hidden;
+                width: 100%;
+            }
+            .knk-row-viewport {
+                overflow: hidden;
+                width: 100%;
+            }
+            .knk-row-track {
+                display: flex;
+                flex-wrap: nowrap;
+                gap: 16px;
+                width: max-content;
+                will-change: transform;
+            }
+            .knk-row-track:hover {
+                animation-play-state: paused;
+            }
+            @keyframes knkSlideLeft {
+                0% { transform: translate3d(0, 0, 0); }
+                100% { transform: translate3d(-50%, 0, 0); }
+            }
+            @keyframes knkSlideRight {
+                0% { transform: translate3d(-50%, 0, 0); }
+                100% { transform: translate3d(0, 0, 0); }
+            }
+            .knk-anim-left {
+                animation: knkSlideLeft 65s linear infinite;
+            }
+            .knk-anim-right {
+                animation: knkSlideRight 65s linear infinite;
+            }
+        `;
+        document.head.appendChild(styleEl);
+    }
+
     var existingMulti = document.getElementById('caseMulti4RowsWrap');
     if (existingMulti) existingMulti.remove();
 
     var multiWrap = document.createElement('div');
     multiWrap.id = 'caseMulti4RowsWrap';
-    multiWrap.style.display = 'flex';
-    multiWrap.style.flexDirection = 'column';
-    multiWrap.style.gap = '16px';
-    multiWrap.style.marginTop = '16px';
 
+    // 짝수 행(0, 2)은 오른쪽으로, 홀수 행(1, 3)은 왼쪽으로 교차 이동
     for (var rowIdx = 0; rowIdx < 4; rowIdx++) {
         var rowChunk = extraItems.slice(rowIdx * 12, (rowIdx + 1) * 12);
         if (rowChunk.length === 0) continue;
 
+        var viewport = document.createElement('div');
+        viewport.className = 'knk-row-viewport';
+
         var rowTrack = document.createElement('div');
-        rowTrack.className = track.className;
-        rowTrack.style.display = 'flex';
-        rowTrack.style.flexWrap = 'nowrap';
-        rowTrack.style.overflowX = 'auto';
-        rowTrack.style.gap = '16px';
+        var dirClass = (rowIdx % 2 === 0) ? 'knk-anim-right' : 'knk-anim-left';
+        rowTrack.className = 'knk-row-track ' + dirClass;
 
         var rowDoubled = rowChunk.concat(rowChunk);
         rowTrack.innerHTML = rowDoubled.map(buildCardHtml).join('');
-        multiWrap.appendChild(rowTrack);
+
+        viewport.appendChild(rowTrack);
+        multiWrap.appendChild(viewport);
     }
 
     parentContainer.appendChild(multiWrap);
