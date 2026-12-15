@@ -4167,7 +4167,6 @@ function initCaseTicker() {
         document.head.appendChild(kfStyle);
     }
 
-    // 첫 번째 줄(기존 트랙)도 125초로 강제 통일
     var doubledData = caseGalleryData.concat(caseGalleryData);
     track.innerHTML = doubledData.map(buildCardHtml).join('');
     track.style.display = 'flex';
@@ -4179,7 +4178,6 @@ function initCaseTicker() {
     track.style.animationTimingFunction = 'linear';
     track.style.animationIterationCount = 'infinite';
 
-    // 48컷을 12개씩 4줄로 분리 배치 (총 5줄·60컷)
     var extraItems = caseGalleryData.slice(-48);
     if (extraItems.length === 0) return;
 
@@ -4207,7 +4205,6 @@ function initCaseTicker() {
         viewport.style.width = '100%';
 
         var rowTrack = document.createElement('div');
-        rowTrack.className = track.className;
         rowTrack.style.display = 'flex';
         rowTrack.style.flexWrap = 'nowrap';
         rowTrack.style.gap = '16px';
@@ -4227,7 +4224,6 @@ function initCaseTicker() {
     }
 
     parentContainer.appendChild(multiWrap);
-}
 }
   window.addEventListener('DOMContentLoaded', function() {
     selectMapRegion('incheon');
