@@ -4160,7 +4160,6 @@ function initCaseTicker() {
             + '</article>';
     }
 
-    // 기존 1줄(첫 번째 줄) 트랙 세팅
     var doubledData = caseGalleryData.concat(caseGalleryData);
     track.innerHTML = doubledData.map(buildCardHtml).join('');
     track.style.display = 'flex';
@@ -4169,14 +4168,12 @@ function initCaseTicker() {
     track.style.width = 'max-content';
     track.style.animation = 'knkSlideLeft 110s linear infinite';
 
-    // 48컷을 12개씩 4줄로 분리 배치
     var extraItems = caseGalleryData.slice(-48);
     if (extraItems.length === 0) return;
 
     var parentContainer = track.parentElement;
     if (!parentContainer) return;
 
-    // 키프레임 애니메이션 1회 주입
     if (!document.getElementById('knkKeyframesOnly')) {
         var kfStyle = document.createElement('style');
         kfStyle.id = 'knkKeyframesOnly';
