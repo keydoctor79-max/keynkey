@@ -4160,24 +4160,23 @@ function initCaseTicker() {
             + '</article>';
     }
 
-    if (!document.getElementById('knkKeyframesOnly')) {
+    if (!document.getElementById('knkLeftOnlyStyle')) {
         var kfStyle = document.createElement('style');
-        kfStyle.id = 'knkKeyframesOnly';
-        kfStyle.textContent = '@keyframes knkSlideLeft { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } } @keyframes knkSlideRight { 0% { transform: translate3d(-50%,0,0); } 100% { transform: translate3d(0,0,0); } }';
+        kfStyle.id = 'knkLeftOnlyStyle';
+        kfStyle.textContent = '@keyframes knkSlideLeft { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }';
         document.head.appendChild(kfStyle);
     }
 
+    // 1번째 줄(기존 트랙): 왼쪽 방향 + 125초 강제 통일
     var doubledData = caseGalleryData.concat(caseGalleryData);
     track.innerHTML = doubledData.map(buildCardHtml).join('');
-    track.style.display = 'flex';
-    track.style.flexWrap = 'nowrap';
-    track.style.gap = '16px';
-    track.style.width = 'max-content';
-    track.style.animationName = 'knkSlideLeft';
-    track.style.animationDuration = '125s';
-    track.style.animationTimingFunction = 'linear';
-    track.style.animationIterationCount = 'infinite';
+    track.style.setProperty('display', 'flex', 'important');
+    track.style.setProperty('flex-wrap', 'nowrap', 'important');
+    track.style.setProperty('gap', '16px', 'important');
+    track.style.setProperty('width', 'max-content', 'important');
+    track.style.setProperty('animation', 'knkSlideLeft 125s linear infinite', 'important');
 
+    // 48컷을 12개씩 4줄로 분리 배치 (총 5줄·60컷, 전부 왼쪽 125초)
     var extraItems = caseGalleryData.slice(-48);
     if (extraItems.length === 0) return;
 
@@ -4209,12 +4208,7 @@ function initCaseTicker() {
         rowTrack.style.flexWrap = 'nowrap';
         rowTrack.style.gap = '16px';
         rowTrack.style.width = 'max-content';
-
-        var dirName = (rowIdx % 2 === 0) ? 'knkSlideRight' : 'knkSlideLeft';
-        rowTrack.style.animationName = dirName;
-        rowTrack.style.animationDuration = '125s';
-        rowTrack.style.animationTimingFunction = 'linear';
-        rowTrack.style.animationIterationCount = 'infinite';
+        rowTrack.style.setProperty('animation', 'knkSlideLeft 125s linear infinite', 'important');
 
         var rowDoubled = rowChunk.concat(rowChunk);
         rowTrack.innerHTML = rowDoubled.map(buildCardHtml).join('');
