@@ -4177,10 +4177,17 @@ function initCaseTicker() {
         + '  flex-wrap: nowrap !important;'
         + '  gap: 16px !important;'
         + '  width: max-content !important;'
-        + '  animation: knkSlideLeft110 110s linear infinite !important;'
+        + '  animation-name: knkSlideLeft110 !important;'
+        + '  animation-duration: 110s !important;'
+        + '  animation-timing-function: linear !important;'
+        + '  animation-iteration-count: infinite !important;'
+        + '  animation-direction: normal !important;'
+        + '  animation-play-state: running !important;'
         + '}';
 
-    // 1번째 줄(기존 트랙): 110초 왼쪽 이동 통일
+    // 1번째 줄(기존 트랙): 기존 클래스 초기화 후 110초 왼쪽 이동 통일
+    track.className = '';
+    track.removeAttribute('style');
     var doubledData = caseGalleryData.concat(caseGalleryData);
     track.innerHTML = doubledData.map(buildCardHtml).join('');
     track.className = 'knkUniformTrack';
