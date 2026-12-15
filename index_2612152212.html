@@ -4160,26 +4160,31 @@ function initCaseTicker() {
             + '</article>';
     }
 
-    var doubledData = caseGalleryData.concat(caseGalleryData);
-    track.innerHTML = doubledData.map(buildCardHtml).join('');
-    track.style.display = 'flex';
-    track.style.flexWrap = 'nowrap';
-    track.style.gap = '16px';
-    track.style.width = 'max-content';
-    track.style.animation = 'knkSlideLeft 110s linear infinite';
-
-    var extraItems = caseGalleryData.slice(-48);
-    if (extraItems.length === 0) return;
-
-    var parentContainer = track.parentElement;
-    if (!parentContainer) return;
-
     if (!document.getElementById('knkKeyframesOnly')) {
         var kfStyle = document.createElement('style');
         kfStyle.id = 'knkKeyframesOnly';
         kfStyle.textContent = '@keyframes knkSlideLeft { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } } @keyframes knkSlideRight { 0% { transform: translate3d(-50%,0,0); } 100% { transform: translate3d(0,0,0); } }';
         document.head.appendChild(kfStyle);
     }
+
+    // 첫 번째 줄(기존 트랙)도 125초로 강제 통일
+    var doubledData = caseGalleryData.concat(caseGalleryData);
+    track.innerHTML = doubledData.map(buildCardHtml).join('');
+    track.style.display = 'flex';
+    track.style.flexWrap = 'nowrap';
+    track.style.gap = '16px';
+    track.style.width = 'max-content';
+    track.style.animationName = 'knkSlideLeft';
+    track.style.animationDuration = '125s';
+    track.style.animationTimingFunction = 'linear';
+    track.style.animationIterationCount = 'infinite';
+
+    // 48컷을 12개씩 4줄로 분리 배치 (총 5줄·60컷)
+    var extraItems = caseGalleryData.slice(-48);
+    if (extraItems.length === 0) return;
+
+    var parentContainer = track.parentElement;
+    if (!parentContainer) return;
 
     var existingMulti = document.getElementById('caseMulti4RowsWrap');
     if (existingMulti) existingMulti.remove();
@@ -4209,7 +4214,10 @@ function initCaseTicker() {
         rowTrack.style.width = 'max-content';
 
         var dirName = (rowIdx % 2 === 0) ? 'knkSlideRight' : 'knkSlideLeft';
-        rowTrack.style.animation = dirName + ' 110s linear infinite';
+        rowTrack.style.animationName = dirName;
+        rowTrack.style.animationDuration = '125s';
+        rowTrack.style.animationTimingFunction = 'linear';
+        rowTrack.style.animationIterationCount = 'infinite';
 
         var rowDoubled = rowChunk.concat(rowChunk);
         rowTrack.innerHTML = rowDoubled.map(buildCardHtml).join('');
@@ -4219,6 +4227,7 @@ function initCaseTicker() {
     }
 
     parentContainer.appendChild(multiWrap);
+}
 }
   window.addEventListener('DOMContentLoaded', function() {
     selectMapRegion('incheon');
