@@ -4160,28 +4160,38 @@ function initCaseTicker() {
             + '</article>';
     }
 
-    if (!document.getElementById('knkLeftOnlyStyle')) {
-        var kfStyle = document.createElement('style');
-        kfStyle.id = 'knkLeftOnlyStyle';
-        kfStyle.textContent = '@keyframes knkSlideLeft { 0% { transform: translate3d(0,0,0); } 100% { transform: translate3d(-50%,0,0); } }';
-        document.head.appendChild(kfStyle);
+    var styleId = 'knkUniform110Style';
+    var styleEl = document.getElementById(styleId);
+    if (!styleEl) {
+        styleEl = document.createElement('style');
+        styleEl.id = styleId;
+        document.head.appendChild(styleEl);
     }
+    styleEl.textContent =
+        '@keyframes knkSlideLeft110 {'
+        + '  0% { transform: translate3d(0, 0, 0); }'
+        + '  100% { transform: translate3d(-50%, 0, 0); }'
+        + '}'
+        + '#tickerFlexTrack, .knkUniformTrack {'
+        + '  display: flex !important;'
+        + '  flex-wrap: nowrap !important;'
+        + '  gap: 16px !important;'
+        + '  width: max-content !important;'
+        + '  animation: knkSlideLeft110 110s linear infinite !important;'
+        + '}';
 
-    // 1번째 줄(기존 트랙): 왼쪽 방향 + 125초 강제 통일
+    // 1번째 줄(기존 트랙): 110초 왼쪽 이동 통일
     var doubledData = caseGalleryData.concat(caseGalleryData);
     track.innerHTML = doubledData.map(buildCardHtml).join('');
-    track.style.setProperty('display', 'flex', 'important');
-    track.style.setProperty('flex-wrap', 'nowrap', 'important');
-    track.style.setProperty('gap', '16px', 'important');
-    track.style.setProperty('width', 'max-content', 'important');
-    track.style.setProperty('animation', 'knkSlideLeft 125s linear infinite', 'important');
+    track.className = 'knkUniformTrack';
 
-    // 48컷을 12개씩 4줄로 분리 배치 (총 5줄·60컷, 전부 왼쪽 125초)
+    // 48컷을 12개씩 4줄로 분리 배치 (총 5줄·60컷, 전부 110초 왼쪽 이동)
     var extraItems = caseGalleryData.slice(-48);
     if (extraItems.length === 0) return;
 
     var parentContainer = track.parentElement;
     if (!parentContainer) return;
+    parentContainer.style.overflow = 'hidden';
 
     var existingMulti = document.getElementById('caseMulti4RowsWrap');
     if (existingMulti) existingMulti.remove();
@@ -4204,11 +4214,7 @@ function initCaseTicker() {
         viewport.style.width = '100%';
 
         var rowTrack = document.createElement('div');
-        rowTrack.style.display = 'flex';
-        rowTrack.style.flexWrap = 'nowrap';
-        rowTrack.style.gap = '16px';
-        rowTrack.style.width = 'max-content';
-        rowTrack.style.setProperty('animation', 'knkSlideLeft 125s linear infinite', 'important');
+        rowTrack.className = 'knkUniformTrack';
 
         var rowDoubled = rowChunk.concat(rowChunk);
         rowTrack.innerHTML = rowDoubled.map(buildCardHtml).join('');
