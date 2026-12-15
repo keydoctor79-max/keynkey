@@ -4166,22 +4166,22 @@ function initCaseTicker() {
         `;
     }
 
-    // 기존 1줄 트랙 유지
-    var doubledData = caseGalleryData.concat(caseGalleryData);
-    track.innerHTML = doubledData.map(buildCardHtml).join('');
-
-    // 48컷을 12개씩 4줄로 분리 배치
-    var extraItems = caseGalleryData.slice(-48);
-    if (extraItems.length === 0) return;
-
-    var parentContainer = track.parentElement;
-    if (!parentContainer) return;
-
-    // 좌우 교차 슬라이딩 스타일 주입 (65초 속도)
+    // 좌우 교차 슬라이딩 스타일 주입 (첫 줄 포함 전체 110초 속도 통일)
     if (!document.getElementById('knkAlternateTickerStyle')) {
         var styleEl = document.createElement('style');
         styleEl.id = 'knkAlternateTickerStyle';
         styleEl.textContent = `
+            #tickerFlexTrack {
+                display: flex !important;
+                flex-wrap: nowrap !important;
+                gap: 16px !important;
+                width: max-content !important;
+                will-change: transform !important;
+                animation: knkSlideLeft 110s linear infinite !important;
+            }
+            #tickerFlexTrack:hover {
+                animation-play-state: paused !important;
+            }
             #caseMulti4RowsWrap {
                 display: flex;
                 flex-direction: column;
@@ -4213,14 +4213,25 @@ function initCaseTicker() {
                 100% { transform: translate3d(0, 0, 0); }
             }
             .knk-anim-left {
-                animation: knkSlideLeft 65s linear infinite;
+                animation: knkSlideLeft 110s linear infinite;
             }
             .knk-anim-right {
-                animation: knkSlideRight 65s linear infinite;
+                animation: knkSlideRight 110s linear infinite;
             }
         `;
         document.head.appendChild(styleEl);
     }
+
+    // 첫 번째 줄(기존 트랙)도 동일한 110초 속도로 세팅
+    var doubledData = caseGalleryData.concat(caseGalleryData);
+    track.innerHTML = doubledData.map(buildCardHtml).join('');
+
+    // 48컷을 12개씩 4줄로 분리 배치
+    var extraItems = caseGalleryData.slice(-48);
+    if (extraItems.length === 0) return;
+
+    var parentContainer = track.parentElement;
+    if (!parentContainer) return;
 
     var existingMulti = document.getElementById('caseMulti4RowsWrap');
     if (existingMulti) existingMulti.remove();
@@ -4228,7 +4239,7 @@ function initCaseTicker() {
     var multiWrap = document.createElement('div');
     multiWrap.id = 'caseMulti4RowsWrap';
 
-    // 짝수 행(0, 2)은 오른쪽으로, 홀수 행(1, 3)은 왼쪽으로 교차 이동
+    // 첫 줄이 왼쪽으로 흐르므로, 추가 1~4줄(rowIdx 0~3)은 오른쪽 · 왼쪽 · 오른쪽 · 왼쪽 순으로 교차
     for (var rowIdx = 0; rowIdx < 4; rowIdx++) {
         var rowChunk = extraItems.slice(rowIdx * 12, (rowIdx + 1) * 12);
         if (rowChunk.length === 0) continue;
@@ -4248,6 +4259,7 @@ function initCaseTicker() {
     }
 
     parentContainer.appendChild(multiWrap);
+}
 }
 
   window.addEventListener('DOMContentLoaded', function() {
