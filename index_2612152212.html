@@ -4185,52 +4185,67 @@ function initCaseTicker() {
         + '  animation-play-state: running !important;'
         + '}';
 
-    // 1번째 줄(기존 트랙): 기존 클래스 초기화 후 110초 왼쪽 이동 통일
-    track.className = '';
-    track.removeAttribute('style');
-    var doubledData = caseGalleryData.concat(caseGalleryData);
-    track.innerHTML = doubledData.map(buildCardHtml).join('');
-    track.className = 'knkUniformTrack';
-
-    // 48컷을 12개씩 4줄로 분리 배치 (총 5줄·60컷, 전부 110초 왼쪽 이동)
-    var extraItems = caseGalleryData.slice(-48);
-    if (extraItems.length === 0) return;
-
-    var parentContainer = track.parentElement;
-    if (!parentContainer) return;
-    parentContainer.style.overflow = 'hidden';
-
-    var existingMulti = document.getElementById('caseMulti4RowsWrap');
-    if (existingMulti) existingMulti.remove();
-
-    var multiWrap = document.createElement('div');
-    multiWrap.id = 'caseMulti4RowsWrap';
-    multiWrap.style.display = 'flex';
-    multiWrap.style.flexDirection = 'column';
-    multiWrap.style.gap = '18px';
-    multiWrap.style.marginTop = '18px';
-    multiWrap.style.overflow = 'hidden';
-    multiWrap.style.width = '100%';
-
-    for (var rowIdx = 0; rowIdx < 4; rowIdx++) {
-        var rowChunk = extraItems.slice(rowIdx * 12, (rowIdx + 1) * 12);
-        if (rowChunk.length === 0) continue;
-
-        var viewport = document.createElement('div');
-        viewport.style.overflow = 'hidden';
-        viewport.style.width = '100%';
-
-        var rowTrack = document.createElement('div');
-        rowTrack.className = 'knkUniformTrack';
-
-        var rowDoubled = rowChunk.concat(rowChunk);
-        rowTrack.innerHTML = rowDoubled.map(buildCardHtml).join('');
-
-        viewport.appendChild(rowTrack);
-        multiWrap.appendChild(viewport);
+    function apply110ToAllRows() {
+        var rows = document.querySelectorAll('#tickerFlexTrack, .knkUniformTrack');
+        for (var i = 0; i < rows.length; i++) {
+            rows[i].style.setProperty('animation-name', 'knkSlideLeft110', 'important');
+            rows[i].style.setProperty('animation-duration', '110s', 'important');
+            rows[i].style.setProperty('animation-timing-function', 'linear', 'important');
+            rows[i].style.setProperty('animation-iteration-count', 'infinite', 'important');
+            rows[i].style.setProperty('animation-play-state', 'running', 'important');
+        }
     }
 
-    parentContainer.appendChild(multiWrap);
+    // 1번째 줄도 12개 기준으로 맞춰서 다른 줄과 같은 체감 속도로 통일
+    var firstRowItems = caseGalleryData.slice(0, 12);
+    var firstDoubled = firstRowItems.concat(firstRowItems);
+    track.className = '';
+    track.removeAttribute('style');
+    track.innerHTML = firstDoubled.map(buildCardHtml).join('');
+    track.className = 'knkUniformTrack';
+
+    // 나머지 48컷을 12개씩 4줄로 분리 배치 (총 5줄·60컷)
+    var extraItems = caseGalleryData.slice(-48);
+    if (extraItems.length > 0 && track.parentElement) {
+        var parentContainer = track.parentElement;
+        parentContainer.style.overflow = 'hidden';
+
+        var existingMulti = document.getElementById('caseMulti4RowsWrap');
+        if (existingMulti) existingMulti.remove();
+
+        var multiWrap = document.createElement('div');
+        multiWrap.id = 'caseMulti4RowsWrap';
+        multiWrap.style.display = 'flex';
+        multiWrap.style.flexDirection = 'column';
+        multiWrap.style.gap = '18px';
+        multiWrap.style.marginTop = '18px';
+        multiWrap.style.overflow = 'hidden';
+        multiWrap.style.width = '100%';
+
+        for (var rowIdx = 0; rowIdx < 4; rowIdx++) {
+            var rowChunk = extraItems.slice(rowIdx * 12, (rowIdx + 1) * 12);
+            if (rowChunk.length === 0) continue;
+
+            var viewport = document.createElement('div');
+            viewport.style.overflow = 'hidden';
+            viewport.style.width = '100%';
+
+            var rowTrack = document.createElement('div');
+            rowTrack.className = 'knkUniformTrack';
+
+            var rowDoubled = rowChunk.concat(rowChunk);
+            rowTrack.innerHTML = rowDoubled.map(buildCardHtml).join('');
+
+            viewport.appendChild(rowTrack);
+            multiWrap.appendChild(viewport);
+        }
+
+        parentContainer.appendChild(multiWrap);
+    }
+
+    apply110ToAllRows();
+    setTimeout(apply110ToAllRows, 300);
+    setTimeout(apply110ToAllRows, 1200);
 }
   window.addEventListener('DOMContentLoaded', function() {
     selectMapRegion('incheon');
