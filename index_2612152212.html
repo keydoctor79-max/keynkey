@@ -4161,7 +4161,7 @@ function initCaseTicker() {
         styleEl.id = styleId;
         document.head.appendChild(styleEl);
     }
-   styleEl.textContent =
+    styleEl.textContent =
         '@keyframes knkSlideLeft110 {'
         + '  0% { transform: translate3d(0, 0, 0); }'
         + '  100% { transform: translate3d(-50%, 0, 0); }'
@@ -4177,20 +4177,16 @@ function initCaseTicker() {
         + '  animation-iteration-count: infinite !important;'
         + '  animation-direction: normal !important;'
         + '  animation-play-state: running !important;'
-        + '}'
-        + '#tickerFlexTrack, .knkUniformTrack, #caseMulti4RowsWrap, #caseMulti4RowsWrap > div,'
-        + '[class*="ticker"], [class*="Ticker"], [id*="ticker"], [id*="Ticker"] {'
-        + '  -webkit-mask-image: none !important;'
-        + '  mask-image: none !important;'
-        + '}'
-        + '[class*="ticker"]::before, [class*="ticker"]::after,'
-        + '[class*="Ticker"]::before, [class*="Ticker"]::after,'
-        + '[id*="ticker"]::before, [id*="ticker"]::after,'
-        + '[id*="Ticker"]::before, [id*="Ticker"]::after {'
-        + '  display: none !important;'
-        + '  content: none !important;'
-        + '  background: none !important;'
         + '}';
+
+    function apply110ToAllRows() {
+        var rows = document.querySelectorAll('#tickerFlexTrack, .knkUniformTrack');
+        for (var i = 0; i < rows.length; i++) {
+            rows[i].style.setProperty('animation-name', 'knkSlideLeft110', 'important');
+            rows[i].style.setProperty('animation-duration', '110s', 'important');
+            rows[i].style.setProperty('animation-timing-function', 'linear', 'important');
+            rows[i].style.setProperty('animation-iteration-count', 'infinite', 'important');
+            rows[i].style.setProperty('animation-play-state', 'running', 'important');
         }
     }
 
